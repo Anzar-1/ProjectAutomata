@@ -39,55 +39,6 @@ class Grammar():
                     if symbol != '' and symbol not in self.variables and symbol not in self.terminals:
                         raise GrammarValidationError(f"Symbol '{symbol}' in production is neither variable nor terminal.")
 
-    class ParseTree:
-        def __init__(self, root):
-            self.root = root  # Node or Leaf
-
-        def to_dot(self):
-            dot = ["digraph ParseTree {", "  node [fontname=\"Helvetica\"];"]
-            counter = [0]
-
-            def traverse(node):
-                node_id = f"node_{counter[0]}"
-                counter[0] += 1
-                label = node.symbol if node.symbol != '' else 'ε'
-                dot.append(f'  {node_id} [label="{label}"];')
-
-                if hasattr(node, 'children'):
-                    for child in node.children:
-                        child_id, child_dot = traverse(child)
-                        dot.extend(child_dot)
-                        dot.append(f'  {node_id} -> {child_id};')
-                return node_id, dot
-
-            traverse(self.root)
-            dot.append("}")
-            return "\n".join(dot)
-
-        def to_svg(self, filename=None):
-            try:
-                src = graphviz.Source(self.to_dot())
-                if filename:
-                    src.render(filename, format='svg', cleanup=True)
-                return src.pipe(format='svg').decode('utf-8')
-            except ImportError:
-                raise ImportError("The 'graphviz' package is required for drawing parse trees. Run `pip install graphviz`.")
-
-        def draw(self):
-            try:
-                src = graphviz.Source(self.to_dot())
-                return src.view()
-            except ImportError:
-                raise ImportError("The 'graphviz' package is required for rendering.")
-
-    class Node:
-        def __init__(self, symbol, children=None):
-            self.symbol = symbol
-            self.children = children or []
-
-    class Leaf:
-        def __init__(self, symbol):
-            self.symbol = symbol
 
     # Extension methods for CFG / Grammar derivation & parsing
     def _derivation_step(sentential_form, cfg, leftmost=True):
@@ -106,50 +57,82 @@ class Grammar():
         # For a robust search, choose a production rule for target_var
         return target_var, target_idx
 
-    def parse(self, cfg, target_word):
-        target_tokens = list(target_word) if isinstance(target_word, str) else list(target_word)
-
-        def parse_symbol(symbol, tokens):
+    def parse(self, cfg, target_word=None):
+        # Support both parse(word) and parse(cfg, word).
+        if target_word is None:
+            target_word = cfg
+            cfg = self
+    
+        tokens = list(target_word) if isinstance(target_word, str) else list(target_word)
+        active = set()
+    
+        def normalize_rhs(rhs):
+            # Productions are normally tuples, but tolerate a bare string too.
+            if rhs is None or rhs == "" or rhs == ():
+                return ()
+            if isinstance(rhs, str):
+                return (rhs,) if rhs in cfg.terminals or rhs in cfg.variables else tuple(rhs)
+            return tuple(symbol for symbol in rhs if symbol != "")
+    
+        def parse_symbol(symbol, position):
             if symbol in cfg.terminals:
-                if tokens and tokens[0] == symbol:
-                    return [(self.Leaf(symbol), tokens[1:])]
+                if position < len(tokens) and tokens[position] == symbol:
+                    return [(ParseTree.Leaf(symbol), position + 1)]
                 return []
-
-            if symbol == "":
-                if not tokens:
-                    return [(self.Leaf(""), tokens)]
+    
+            if symbol not in cfg.variables:
                 return []
-
+    
+            # Avoid infinite recursion on left-recursive or non-consuming rules.
+            key = (symbol, position)
+            if key in active:
+                return []
+    
+            active.add(key)
             results = []
-            for rhs in cfg.productions.get(symbol, []):
-                current_tokens = tokens
-                valid = True
-                sub_nodes = []
-
-                for sym in rhs:
-                    if sym == "":
-                        sub_nodes.append(self.Leaf(""))
-                        continue
-
-                    matches = parse_symbol(sym, current_tokens)
-                    if not matches:
-                        valid = False
-                        break
-
-                    node, current_tokens = matches[0]
-                    sub_nodes.append(node)
-
-                if valid:
-                    results.append((self.Node(symbol, sub_nodes), current_tokens))
-
+    
+            try:
+                for rhs in cfg.productions.get(symbol, []):
+                    sequence_results = [([], position)]
+    
+                    for rhs_symbol in normalize_rhs(rhs):
+                        next_results = []
+    
+                        for children, current_position in sequence_results:
+                            for child, next_position in parse_symbol(
+                                rhs_symbol, current_position
+                            ):
+                                next_results.append(
+                                    (children + [child], next_position)
+                                )
+    
+                        sequence_results = next_results
+                        if not sequence_results:
+                            break
+                        
+                    # Represent epsilon explicitly as a leaf in the parse tree.
+                    if not normalize_rhs(rhs):
+                        sequence_results = [
+                            ([ParseTree.Leaf("")], current_position)
+                            for _, current_position in sequence_results
+                        ]
+    
+                    for children, end_position in sequence_results:
+                        results.append(
+                            (ParseTree.Node(symbol, children), end_position)
+                        )
+            finally:
+                active.remove(key)
+    
             return results
+    
+        for root, end_position in parse_symbol(cfg.start_variable, 0):
+            if end_position == len(tokens):
+                return ParseTree(root)
+    
+        raise ValueError(f"Word {target_word!r} cannot be parsed by the grammar.")
+        
 
-        matches = parse_symbol(cfg.start_variable, target_tokens)
-        for root_node, rem_tokens in matches:
-            if not rem_tokens:
-                return self.ParseTree(root_node)
-
-        raise ValueError(f"Word '{target_word}' cannot be parsed by the grammar.")
 
     def derive(self, sentential_form, index, replacement):
         """Apply one listed production to a variable at the given index."""
@@ -330,3 +313,53 @@ class ContextSensitiveGrammar(Grammar):
 class UnrestrictedGrammar(Grammar):
     pass
 
+
+class ParseTree:
+    def __init__(self, root):
+        self.root = root  # Node or Leaf
+
+    def to_dot(self):
+        dot = ["digraph ParseTree {", "  node [fontname=\"Helvetica\"];"]
+        counter = [0]
+
+        def traverse(node):
+            node_id = f"node_{counter[0]}"
+            counter[0] += 1
+            label = node.symbol if node.symbol != '' else 'ε'
+            dot.append(f'  {node_id} [label="{label}"];')
+
+            if hasattr(node, 'children'):
+                for child in node.children:
+                    child_id, child_dot = traverse(child)
+                    dot.extend(child_dot)
+                    dot.append(f'  {node_id} -> {child_id};')
+            return node_id, dot
+
+        traverse(self.root)
+        dot.append("}")
+        return "\n".join(dot)
+
+    def to_svg(self, filename=None):
+        try:
+            src = graphviz.Source(self.to_dot())
+            if filename:
+                src.render(filename, format='svg', cleanup=True)
+            return src.pipe(format='svg').decode('utf-8')
+        except ImportError:
+            raise ImportError("The 'graphviz' package is required for drawing parse trees. Run `pip install graphviz`.")
+
+    def draw(self):
+        try:
+            src = graphviz.Source(self.to_dot())
+            return src.view()
+        except ImportError:
+            raise ImportError("The 'graphviz' package is required for rendering.")
+
+    class Node:
+        def __init__(self, symbol, children=None):
+            self.symbol = symbol
+            self.children = children or []
+
+    class Leaf:
+        def __init__(self, symbol):
+            self.symbol = symbol

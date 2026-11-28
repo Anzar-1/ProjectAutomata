@@ -562,7 +562,7 @@ class AutomataExtended(DFA):
             r"\end{document}",
         ])
 
-        output_path = Path(file_name)
+        output_path = Path(file_name).parent / "output.tex"
         output_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         return str(output_path)
 
