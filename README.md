@@ -92,16 +92,4 @@ automate_elague = automate.trim()
 automate_minimise = automate.minimize()
 ```
 
-Generer des exercices:
-
-```ruby
-exercices = automate.generate_exercises(count=3, seed=1)
-
-for exercice in exercices:
-    print(exercice["kind"])
-    print(exercice["prompt"])
-    print("Réponse :", exercice["answer"])
-
-```
-
 
