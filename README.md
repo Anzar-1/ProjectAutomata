@@ -91,5 +91,25 @@ automate_complementaire = automate.complementarity()
 automate_elague = automate.trim()
 automate_minimise = automate.minimize()
 ```
+Générer des exercices:
+
+```ruby
+    from extras import Extras
+
+    extras = Extras()
+    extras.states = automate.states
+    extras.input_symbols = automate.input_symbols
+    extras.transitions = automate.transitions
+    extras.initial_state = automate.initial_state
+    extras.final_states = automate.final_states
+
+    exercices = extras.generate_exercises(count=3, seed=1)
+
+    for exercice in exercices:
+        print(exercice["kind"])
+        print(exercice["prompt"])
+        print("Réponse :", exercice["answer"])
+```
 
 
+Gener
