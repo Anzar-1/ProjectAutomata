@@ -111,5 +111,3 @@ Générer des exercices:
         print("Réponse :", exercice["answer"])
 ```
 
-
-Gener
