@@ -264,7 +264,14 @@ class AutomataExtended(DFA):
             final_states={self.initial_state},
         )
     
-        return DFA.from_nfa(reversed_nfa)
+        dfa =DFA.from_nfa(reversed_nfa)
+        return AutomataExtended(
+            states=dfa.states,
+            input_symbols=dfa.input_symbols,
+            transitions=dfa.transitions,
+            initial_state=dfa.initial_state,
+            final_states=dfa.final_states,
+        )
     
 
     def print_pair_table(self,show_round: bool): #ça imprime la table là des paires equivalent/dinstingable
@@ -405,7 +412,7 @@ class AutomataExtended(DFA):
                     elif states2 in final_states:
                         final_states.remove(states2)
 
-        return DFA(
+        return AutomataExtended(
             states=new_states,
             input_symbols=self.input_symbols,
             transitions=transitions,

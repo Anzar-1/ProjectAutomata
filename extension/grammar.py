@@ -2,6 +2,7 @@ from automata.fa.dfa import DFA
 from automata.fa.nfa import NFA
 from automata.fa.gnfa import GNFA
 from automata.pda.pda import PDA
+from automata.pda.npda import NPDA
 import automata.fa.fa as fa
 import graphviz
 import random
@@ -274,37 +275,78 @@ class ContextFreeGrammar(Grammar):
     def __init__(self, variables, terminals, productions, start_variable):
             super().__init__(variables, terminals, productions, start_variable)
 
-    #Je viens de voir que ça est pas fini.
-    def grammar_to_pda(self) -> PDA:
-        """Converts a Context-Free Grammar to an equivalent Pushdown Automaton (PDA) via empty stack / final state."""
-        # Standard PDA conversion construction (single state q, transitions for variables and terminals)
-        states = {'q0', 'q1', 'q2'}
-        input_symbols = self.terminals
-        stack_symbols = self.variables.union(self.terminals).union({'$'})
-
-        # Define transitions matching CFG production rules...
+    def grammar_to_pda(self) -> NPDA:
+        """Convertit la grammaire en NPDA équivalent, par état final."""
+        q_start = "q_start"
+        q_process = "q_process"
+        q_accept = "q_accept"
+        bottom = "$"
+        states = {q_start, q_process, q_accept}
+        stack_symbols = self.variables | self.terminals | {bottom}
         transitions = {
-            'q0': {
-                '': {
-                    '$': {('q1', tuple([self.start_variable, '$']))}
+            q_start: {
+                "": {
+                    bottom: {
+                        (q_process, (self.start_variable, bottom))
+                    }
                 }
             },
-            'q1': {
-                # Add variable expansion and terminal matching transitions here
-            },
-            'q2': {}
+            q_process: {},
+            q_accept: {},
         }
-
-        return PDA(
+        def add_transition(state, input_symbol, stack_top, destination, replacement):
+            """Ajoute une transition sans écraser les autres choix."""
+            transitions.setdefault(state, {})
+            transitions[state].setdefault(input_symbol, {})
+            transitions[state][input_symbol].setdefault(stack_top, set())
+            transitions[state][input_symbol][stack_top].add(
+                (destination, replacement)
+            )
+        # Développer une variable en choisissant l'une de ses productions.
+        for variable in self.variables:
+            for rhs in self.productions.get(variable, []):
+                if rhs is None or rhs == "" or rhs == ():
+                    replacement = ()
+                elif isinstance(rhs, str):
+                    # Une chaîne désignant un seul symbole est traitée comme tel.
+                    # Pour plusieurs symboles, utiliser un tuple dans productions.
+                    replacement = (rhs,)
+                else:
+                    replacement = tuple(symbol for symbol in rhs if symbol != "")
+                add_transition(
+                    q_process,
+                    "",             # développement sans lire de terminal
+                    variable,       # variable au sommet de la pile
+                    q_process,
+                    replacement,    # symboles qui la remplacent
+                )
+        # Lire un terminal lorsque le même terminal est au sommet de la pile.
+        for terminal in self.terminals:
+            add_transition(
+                q_process,
+                terminal,           # symbole consommé dans le mot
+                terminal,           # terminal retiré de la pile
+                q_process,
+                (),                 # ne rien réempiler
+            )
+        # Accepter lorsque seul le marqueur de fond de pile reste.
+        add_transition(
+            q_process,
+            "",
+            bottom,
+            q_accept,
+            (bottom,),
+        )
+        return NPDA(
             states=states,
-            input_symbols=input_symbols,
+            input_symbols=self.terminals,
             stack_symbols=stack_symbols,
             transitions=transitions,
-            initial_state='q0',
-            initial_stack_symbol='$',
-            final_states={'q2'}
+            initial_state=q_start,
+            initial_stack_symbol=bottom,
+            final_states={q_accept},
+            acceptance_mode="final_state",
         )
-
 
 class ContextSensitiveGrammar(Grammar):
     pass

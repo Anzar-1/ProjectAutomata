@@ -263,48 +263,47 @@ class Extras():
         )
 
     def distinguishing_word(self, other):
-        """Return a shortest word accepted by exactly one DFA, or None."""
+        """Return a shortest word accepted by exactly one automaton, or None."""
+        from collections import deque
+    
         dead = object()
-        alphabet = sorted(
-            set(self.input_symbols) | set(other.input_symbols),
-            key=str,
-        )
-
+        alphabet = sorted(set(self.input_symbols) | set(other.input_symbols), key=str)
+    
         def step(automaton, state, symbol):
             if state is dead or symbol not in automaton.input_symbols:
                 return dead
             return automaton.transitions.get(state, {}).get(symbol, dead)
-
+    
         def is_final(automaton, state):
             return state is not dead and state in automaton.final_states
-
+    
         start = (self.initial_state, other.initial_state)
         pending = deque([start])
         previous = {start: None}
-
+    
         while pending:
             pair = pending.popleft()
-            left, right = pair
-
-            if is_final(self, left) != is_final(other, right):
+            left_state, right_state = pair
+    
+            if is_final(self, left_state) != is_final(other, right_state):
                 word = []
                 while previous[pair] is not None:
                     parent, symbol = previous[pair]
                     word.append(str(symbol))
                     pair = parent
                 return "".join(reversed(word))
-
+    
             for symbol in alphabet:
                 next_pair = (
-                    step(self, left, symbol),
-                    step(other, right, symbol),
+                    step(self, left_state, symbol),
+                    step(other, right_state, symbol),
                 )
                 if next_pair not in previous:
                     previous[next_pair] = (pair, symbol)
                     pending.append(next_pair)
-
+    
         return None
-
+    
     def to_regex(self):
         """Convert this DFA to a regex using RegexSolver."""
         return RegexSolver.from_dfa(self).solve()

@@ -2,8 +2,11 @@ from automata.fa.dfa import DFA
 from automata.fa.nfa import NFA
 from automata.fa.gnfa import GNFA
 import automata.fa.fa as fa
+from automate import AutomataExtended
+
 
 class Language():
+
 
     REGEX_OPERATORS = {"|", "*", "(", ")", "ε", "∅", "?"}
 
@@ -50,14 +53,23 @@ class Language():
         return nfa.accepts_input(word)
 
     def to_regex(self):
-        return self.regex
+        from regex import Regex
+        return Regex(self.alphabet, self.regex)
 
     def to_dfa(self):
         nfa = NFA.from_regex(
             self.regex,
             input_symbols=self.alphabet
         )
-        return DFA.from_nfa(nfa, minify= True)
+        dfa = DFA.from_nfa(nfa, minify= True)
+        return AutomataExtended(
+            states=dfa.states,
+            input_symbols=dfa.input_symbols,
+            transitions = dfa.transitions,
+            initial_state= dfa.initial_state,
+            final_states= dfa.final_states,
+            allow_partial=True
+        )
 
     def _replace_with_nfa(self, nfa):
         """Store an equivalent regex for an NFA in this Language."""
