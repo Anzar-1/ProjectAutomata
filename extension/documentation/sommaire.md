@@ -1,7 +1,7 @@
-### Documentation Automata-Extended:
+# Documentation Automata-Extended:
 
 ## I.AutomataExtended :
-# 1. Basics:
+### 1. Basics:
 	a. isComplete() → bool
 	b. isAWell() → bool
 	c. thereIsAWell() → state
@@ -13,17 +13,17 @@
 	i. reverse() → AutomataExtended
 	j. print_pair_table() → dict
 	k. quotient() → AutomataExtended
-# 2. Relations entre les automates:
+### 2. Relations entre les automates:
 	a. is_isomorphic(other) → bool
 	b. is_equivalent(other) →bool
 	c. language_equal(other) → bool
 	d. language_disjoint(other) → bool
 	e. language_subset(other) → bool
-# 3. Sauvegarde sous différents formats:
+### 3. Sauvegarde sous différents formats:
 	a. to_pdf(filename)
 	b. to_TikZ(filename)
 	c. to_svg(filename)
-# 4. Déroulage et animation :
+### 4. Déroulage et animation :
 	a. run(mot : String)
 	b. animate( mot) → html
 
@@ -51,35 +51,35 @@
     h. followpos
 
 ## IV.Grammar:
-# 1.General
+### 1.General
     a.Constructeur
     b.parse(cfg, mot)
     c.derive(sentential_form, index, replacement)
     d.leftmost_derivation(target_word)
     e.rightmost_derivation(target_word)
-# 2.RegularGrammar
+### 2.RegularGrammar
     a.grammar_to_nfa() -> NFA
-# 3.ContextFreeGrammar
+### 3.ContextFreeGrammar
     a.grammar_to_pda() -> PDA
 
 ## V.Formal_Language
 
-# 1.SystemOfEquations()
+### 1.SystemOfEquations()
     a. Constructeur
     b. solve() -> dic (dictionnaire de solutions)
 
-# 2.RegexSolver()
+### 2.RegexSolver()
     a. Constructeur
     b. solve()
 
-# 3.TransitionMonoid()
+### 3.TransitionMonoid()
     a. Constructeurs
     b. compose(first, second) -> tuple
     c. word_transformation(word) -> TransitionMonoid
 
-# 4.SyntacticMonoid()
+### 4.SyntacticMonoid()
 
-# 5.MyhillNerodePartition()
+### 5.MyhillNerodePartition()
     a. equivalent(state_a , state_b)
 
 ## VI.Extras
@@ -93,4 +93,4 @@
     h. minimize()
     i. distinguishing_word(other)
     j. regex_to_automaton(regex, input_symbols)
-    k. generate_exercises(regexes=(), count=10, seed=None)
+    k. generate_exercises(regexes=(), count=10, seed=None) 

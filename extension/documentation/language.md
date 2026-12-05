@@ -1,6 +1,6 @@
-### II.Language:
+# II.Language:
 
-# a. Constructeurs
+### a. Constructeurs
 Il y a 3 constructeur en tout. Un à construire à partir d'un regex (String), l'autre à partir d'un set, et un autre à partir d'une DFA.
 
 Utilisation 
@@ -15,7 +15,7 @@ Utilisation
 
 ```
 
-# b. accept(mot) -> bool
+### b. accept(mot) -> bool
 Renvoie vrai si le language accepte le mot.
 
 ```ruby
@@ -24,7 +24,7 @@ Renvoie vrai si le language accepte le mot.
 ```
 
 
-# c. to_regex() -> Regex
+### c. to_regex() -> Regex
 Renvoie le regex (classe) d'un language
 
 ```ruby
@@ -33,7 +33,7 @@ Renvoie le regex (classe) d'un language
     regex: Regex = language.to_regex()
 ```
 
-# d. to_dfa() -> AutomataExtended
+### d. to_dfa() -> AutomataExtended
 Renvoie l'automate à état fini déterministe associé au language.
 
 ```ruby
@@ -42,37 +42,37 @@ Renvoie l'automate à état fini déterministe associé au language.
     dfa: AutomataExtended = language.to_dfa()
 ```
 
-# e. reverse()
+### e. reverse()
 Renvoie le language renversé de self.
 ```ruby
 language2.reverse()
 ```
 
-# f. concatenate(other)
+### f. concatenate(other)
 Concatine un language avec un autre.
 ```ruby
 language2.concatenate(language3)
 ```
 
-# g. union(other)
+### g. union(other)
 Unit un langugage à un autre.
 ```ruby
 language2.union(language3)
 ```
 
-# h. shuffle(other)
-Mélange deux language entre eux3
+### h. shuffle(other)
+Mélange deux language entre eux.
 ```ruby
 language2.shuffle(language3)
 ```
 
-# i. star()
+### i. star()
 applique ()* au language
 ```ruby
 language2.star()
 ```
 
-# j. to_cfg() -> dict
+### j. to_cfg() -> dict
 transforme le language en dictionaire pouvant être interprété en grammaire linéaire
 ```ruby
 print(language2.to_cfg())

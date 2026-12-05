@@ -1,4 +1,4 @@
-### VI Extras
+# VI Extras
 
 La classe Extras regroupe des opérations d’analyse et de transformation pour les automates. Elle suppose que l’objet possède les attributs states, input_symbols, transitions, initial_state et final_states. Les transitions peuvent pointer vers un seul état ou vers plusieurs états.
 

@@ -1,6 +1,6 @@
-## III.Regex:
+# III.Regex:
     
-# a. Constructeurs
+### a. Constructeurs
     Il y a 4 constructeur. à partir d'un language, à partir d'un DFA, à partir d'un regex, et à partir d'un set.
 
     Utilisation 
@@ -43,7 +43,7 @@
     print(expression.regex)
 
 ```
-# b. to_dfa() -> DFA
+### b. to_dfa() -> DFA
 Converti le Regex en DFA
 
 ```ruby 
@@ -138,7 +138,7 @@ print(expression.followpos("a"))
 
 ```
 
-# Lecture de firstpos et followpos
+### Lecture de firstpos et followpos
 Dans l’analyse syntaxique d’une expression régulière, chaque symbole de l’expression reçoit un numéro de position. Ces méthodes décrivent où ces positions peuvent apparaître dans les mots générés par l’expression.
 
 firstpos (« premières positions ») : l’ensemble des positions qui peuvent contenir le premier symbole d’un mot reconnu par l’expression.
