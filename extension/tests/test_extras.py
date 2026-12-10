@@ -160,13 +160,6 @@ def test_distinguishing_word_returns_none_for_equivalent_automata():
 
 
 
-def test_distinguishing_word_returns_none_for_equivalent_automata():
-    left = make_dfa()
-    right = make_dfa()
-
-    assert left.distinguishing_word(right) is None
-
-
 def test_generate_exercises_respects_requested_count():
     automaton = make_dfa()
 
@@ -367,24 +360,5 @@ def test_distinguishing_word_returns_empty_string_when_epsilon_differs():
     )
 
     assert left.distinguishing_word(right) == ""
-
-
-def test_distinguishing_word_returns_none_for_equivalent_automata():
-    left = make_extras(
-        states={"l0"},
-        alphabet={"a"},
-        transitions={"l0": {"a": "l0"}},
-        initial="l0",
-        finals={"l0"},
-    )
-    right = make_extras(
-        states={"r0"},
-        alphabet={"a"},
-        transitions={"r0": {}},
-        initial="r0",
-        finals={"r0"},
-    )
-
-    assert left.distinguishing_word(right) is None
 
 

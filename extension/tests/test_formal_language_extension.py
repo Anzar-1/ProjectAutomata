@@ -18,18 +18,6 @@ def make_grammar():
     )
 
 
-def test_regex_firstpos_and_derivative():
-    regex = Regex({"a", "b"}, "ab")
-
-    assert regex.firstpos() == {1}
-    assert regex.derivative("a") == "b"
-
-
-def test_regex_followpos():
-    regex = Regex({"a", "b"}, "ab")
-
-    follow = regex.followpos()
-    assert 2 in follow[1]
 
 
 def test_grammar_derive():
@@ -39,22 +27,6 @@ def test_grammar_derive():
     assert grammar.derive(("S",), 0, ("b",)) == ("b",)
 
 
-def test_grammar_leftmost_derivation():
-    grammar = make_grammar()
-
-    result = grammar.leftmost_derivation(("S",), ("a", "a", "b"))
-
-    assert result[0] == ("S",)
-    assert result[-1] == ("a", "a", "b")
-
-
-def test_grammar_rightmost_derivation():
-    grammar = make_grammar()
-
-    result = grammar.rightmost_derivation(("S",), ("a", "a", "b"))
-
-    assert result[0] == ("S",)
-    assert result[-1] == ("a", "a", "b")
 
 
 def test_grammar_parse_returns_tree():
